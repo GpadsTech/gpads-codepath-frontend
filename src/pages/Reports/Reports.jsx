@@ -17,7 +17,7 @@ export function Reports() {
  const [selectedReport,setSelectedReport]=useState(null);
  const [loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[error,setError]=useState('');
  const change=(key,value)=>setForm(prev=>({...prev,[key]:value}));
- const refreshUsage=()=>api.get('/ai/report/').then(setUsage).catch(()=>{});
+ const refreshUsage = () => api.get('/reports/').then(setUsage).catch(() => {});
  useEffect(()=>{let active=true;Promise.all([api.get('/reports/'),api.get('/challenges/')]).then(([r,c])=>{if(active){setReports(r);setChallenges(c);}}).catch(e=>active&&setError(e.message)).finally(()=>active&&setLoading(false));if(!leader)refreshUsage();return()=>{active=false;};},[user?.id,leader]);
  const update=r=>setReports(prev=>prev.map(x=>x.id===r.id?r:x));
  const send=async e=>{e.preventDefault();setBusy(true);setError('');setMessage('');try{const body={...form};if(editing)delete body.challengeId;const r=await api.post(editing?'/reports/'+editing+'/resubmit/':'/reports/',body);if(editing)update(r);else setReports(prev=>[r,...prev]);setEditing(null);setForm(empty());setMessage('Entrega enviada ao líder da sua célula.');}catch(e){setError(e.message);}finally{setBusy(false);}};
